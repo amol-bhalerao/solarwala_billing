@@ -1,0 +1,14 @@
+/* Minimal print host styles - ensure full width and white background */
+.print-host {
+    background: #fff;
+    width: 100%;
+    padding: 0;
+    /* remove extra padding to avoid blank margins */
+    box-sizing: border-box;
+}
+
+@media print {
+    body {
+        background: #fff;
+    }
+}

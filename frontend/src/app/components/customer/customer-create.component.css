@@ -1,0 +1,45 @@
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.text-danger {
+    color: #dc3545;
+}
+
+.card {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1rem;
+}
+
+.card-header {
+    border-bottom: 2px solid #dee2e6;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #3498db;
+    box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+}
+
+.invalid-feedback {
+    display: block;
+    font-size: 0.875rem;
+}
+
+.bg-light {
+    background-color: #f8f9fa !important;
+}
+
+h6 {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.small {
+    line-height: 1.6;
+}
+
+ul li {
+    margin-bottom: 0.5rem;
+}

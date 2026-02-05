@@ -1,0 +1,876 @@
+@media print {
+    .text-end {
+        text-align: right !important;
+    }
+}
+
+/* Remove margin-bottom from all paragraphs inside item descriptions rendered with innerHTML (Angular deep selector for innerHTML) */
+::ng-deep .invoice-items-table p {
+    margin-bottom: 0 !important;
+}
+
+/* Multi-page print support: page breaks for invoice container */
+@media print {
+    /* Use full A4 page and remove browser margins to utilize maximum width */
+    @page { size: A4; margin: 0; }
+
+    /* Ensure invoice uses full printable width while keeping it A4 compatible */
+    .invoice-container, .invoice-items-table, .summary-table {
+        width: 100% !important;
+        max-width: 210mm !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Tighten printable gutters to reduce clipping: move invoice slightly left */
+    .invoice-container {
+        margin-left: 6mm !important; /* reduced left margin */
+        margin-right: 6mm !important; /* small right margin to avoid clipping */
+        padding-bottom: 12mm !important; /* keep space for footer */
+        font-size: 10.5px !important; /* compact font for print */
+    }
+
+    /* Force single border lines and collapse duplicate borders */
+    table { border-collapse: collapse !important; border-spacing: 0 !important; table-layout: fixed !important; }
+
+    /* Reduce padding for compact print layout */
+    .invoice-items-table th, .invoice-items-table td, .summary-table th, .summary-table td {
+        padding: 4px 8px !important;
+        word-break: break-word !important;
+    }
+
+    /* Slightly reduce section box padding so content fits single page */
+    .section-box { padding: 0.2in !important; margin-bottom: 0.2in !important; }
+
+    /* Column width hints to ensure table fits and no right truncation */
+    .invoice-items-table th:nth-child(1), .invoice-items-table td:nth-child(1) { width: 5% !important; }
+    .invoice-items-table th:nth-child(2), .invoice-items-table td:nth-child(2) { width: 38% !important; }
+    .invoice-items-table th:nth-child(3), .invoice-items-table td:nth-child(3) { width: 10% !important; }
+    .invoice-items-table th:nth-child(4), .invoice-items-table td:nth-child(4) { width: 6% !important; }
+    .invoice-items-table th:nth-child(5), .invoice-items-table td:nth-child(5) { width: 8% !important; }
+    .invoice-items-table th:nth-child(6), .invoice-items-table td:nth-child(6) { width: 10% !important; }
+    .invoice-items-table th:nth-child(7), .invoice-items-table td:nth-child(7) { width: 6% !important; }
+    .invoice-items-table th:nth-child(8), .invoice-items-table td:nth-child(8) { width: 8% !important; }
+    .invoice-items-table th:nth-child(9), .invoice-items-table td:nth-child(9) { width: 9% !important; }
+
+    .invoice-container {
+        /* Allow invoice content to flow across pages when printing */
+        page-break-after: auto;
+        overflow: visible !important;
+    }
+
+    .invoice-container:last-child {
+        page-break-after: auto;
+    }
+
+    .invoice-items-table {
+        page-break-inside: auto;
+    }
+
+    .invoice-items-table tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+    }
+
+    .invoice-print-root {
+        /* Ensure full content is printed instead of a scrollable viewport */
+        overflow: visible !important;
+        max-height: none !important;
+    }
+
+    /* Only show footer on last page using print-only class */
+    .invoice-footer.print-footer {
+        display: none !important;
+    }
+
+    .invoice-container:last-child .invoice-footer.print-footer {
+        display: block !important;
+        position: static !important; /* make footer flow normally to avoid clipping */
+        left: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        z-index: auto;
+        page-break-inside: avoid !important;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    .invoice-container {
+        padding-bottom: 10px !important;
+    }
+}
+
+/* Scrollbar for invoice container in screen view (not print) */
+.invoice-print-root {
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.action-bar {
+    /* Keep action bar visible while viewing so users can click Print multiple times */
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: #fff;
+    padding-top: 8px;
+}
+
+/* Watermark logo for invoice */
+.invoice-watermark-logo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60%;
+    max-width: 600px;
+    min-width: 200px;
+    opacity: 0.07;
+    pointer-events: none;
+    z-index: 0;
+    filter: grayscale(1) brightness(1.5) contrast(0.8);
+}
+
+.invoice-container {
+    position: relative;
+    /* ...existing styles... */
+}
+
+/* Footer inside border, at bottom of last print page */
+.invoice-footer.print-footer {
+    margin-top: 24px;
+    padding-top: 12px;
+    padding-bottom: 5px;
+    border-top: 1px solid #ccc;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.footer-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+}
+
+.declaration-block {
+    max-width: 60%;
+    font-size: 0.85rem;
+    /* compact */
+    margin-bottom: 0.2cm;
+}
+
+.signature-block {
+    min-width: 30%;
+}
+
+.computer-generated-note {
+    margin-top: 8px;
+    width: 100%;
+}
+
+@media print {
+
+    /* Footer should appear at the end of the last page (not fixed) to avoid overlapping content */
+    .invoice-footer.print-footer {
+        position: static !important;
+        bottom: auto !important;
+        width: 100% !important;
+        margin: 0 !important;
+        z-index: auto;
+        page-break-inside: avoid !important;
+        border-top: 1px solid #333 !important;
+        padding-top: 6px !important;
+    }
+
+    /* add extra bottom padding to allow footer to sit comfortably at page bottom of last page */
+    .invoice-container {
+        padding-bottom: 12mm !important; /* compact to make declaration visible on single page */
+    }
+
+    /* ensure table and border visibility in print */
+    .invoice-container,
+    .invoice-items-table,
+    .invoice-container table,
+    .invoice-container th,
+    .invoice-container td {
+        border: 1px solid #333 !important;
+        border-collapse: collapse !important;
+    }
+
+    /* Make sure the declaration sits on the right and under the border */
+    .footer-flex {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: flex-end !important;
+        gap: 12px !important;
+    }
+
+    .declaration-block {
+        order: 2;
+        text-align: right;
+        max-width: 50%;
+        background: transparent !important;
+    }
+
+    .signature-block {
+        order: 1;
+        min-width: 30%;
+        text-align: right;
+    }
+
+    /* Right align numeric columns explicitly in print */
+    .invoice-items-table td.text-end, .summary-table td.text-end {
+        text-align: right !important;
+    }
+
+    /* Emphasize totals and ensure a clear separator above grand total */
+    .table-footer {
+        font-weight: 800 !important;
+        font-size: 1.05rem !important;
+        border-top: 1px solid #333 !important;
+        background: #fff !important;
+    }
+
+    .grand-total {
+        font-size: 1.3rem !important;
+        font-weight: 900 !important;
+    }
+
+    /* Ensure amount in words sits directly below totals in one line */
+    .amount-words {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: 0.2cm !important;
+    }
+
+    /* Compact footer font and padding */
+    .invoice-footer {
+        font-size: 0.85rem !important;
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+    }
+}
+
+/* Hide all action buttons and heading in print */
+@media print {
+
+    .action-bar,
+    .action-buttons,
+    .invoice-heading {
+        display: none !important;
+    }
+}
+
+.company-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid #333;
+
+    gap: 24px;
+}
+
+.company-header-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.company-logo {
+
+    max-width: 100%;
+    object-fit: contain;
+
+}
+
+.company-title {
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+.company-address-details {
+    margin-top: 4px;
+    font-size: 1.05em;
+}
+
+.company-header-right {
+    min-width: 180px;
+    text-align: right;
+}
+
+.invoice-title {
+    font-size: 1.3em;
+    font-weight: bold;
+}
+
+/* Hide invoice heading and buttons in print */
+@media print {
+
+    .invoice-heading,
+    .d-print-none {
+        display: none !important;
+    }
+}
+
+/* Address section: Bill To and Ship To in same row */
+.address-section-row {
+    display: flex;
+    flex-direction: row;
+    gap: 32px;
+    border-bottom: 1px solid #333;
+
+}
+
+.address-block {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* Company header and logo */
+.company-header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.company-title {
+    font-size: 1.5em;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.1;
+}
+
+
+.company-title {
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+.company-address-details {
+    margin-top: 4px;
+    font-size: 1.05em;
+}
+
+/* Print: Remove scrollbars and fit content */
+@media print {
+
+    html,
+    body,
+    .invoice-print-root,
+    .invoice-container {
+        overflow: visible !important;
+        max-height: none !important;
+        max-width: none !important;
+        height: auto !important;
+        width: 100vw !important;
+    }
+
+    ::-webkit-scrollbar {
+        display: none !important;
+    }
+
+    .print-footer {
+        position: fixed !important;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100vw !important;
+        padding: 0 1cm 0.5cm 1cm !important;
+        box-sizing: border-box;
+        background: #fff !important;
+        z-index: 1000;
+        page-break-inside: avoid !important;
+    }
+}
+
+/* On screen, footer is not sticky */
+.print-footer {
+    position: static;
+    width: 100%;
+    padding: 0;
+    background: none;
+    box-sizing: border-box;
+}
+
+/* Invoice details table: all borders, label and value in same row */
+.invoice-details-table {
+    border: 1px solid #333;
+    border-collapse: collapse;
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.invoice-details-table td {
+    border: 1px solid #333;
+    padding: 3px 6px;
+    font-size: 1em;
+}
+
+/* Company header and logo */
+.company-header {
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.company-logo-title-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.company-logo-title-row img {
+
+    max-width: 100px;
+    object-fit: contain;
+
+}
+
+.company-address-details {
+    margin-top: 4px;
+    font-size: 1.05em;
+}
+
+/* Address section as blocks */
+.address-section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #333;
+}
+
+.address-block {
+    margin-bottom: 2px;
+}
+
+.address-heading {
+    font-size: 1.1em;
+    text-decoration: underline;
+    margin-bottom: 2px;
+}
+
+/* Declaration/signature always at page bottom for print */
+@media print {
+    .declaration-signature-row {
+        position: fixed !important;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100vw !important;
+        padding: 0 1cm 0.5cm 1cm !important;
+        box-sizing: border-box;
+        background: #fff !important;
+        z-index: 1000;
+        page-break-inside: avoid !important;
+    }
+}
+
+@media print {
+    .invoice-print-root {
+        position: static !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100vw !important;
+        background: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+        z-index: 9999 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 11px !important;
+        overflow: visible !important;
+    }
+
+    .d-print-none {
+        display: none !important;
+    }
+
+    /* Allow invoice content to flow naturally across print pages */
+    .invoice-container {
+        min-height: auto !important;
+        /* min-width: 100vw !important;
+        max-width: 100vw !important; */
+        max-height: none !important;
+        height: auto !important;
+        /* width: 100vw !important; */
+        box-sizing: border-box !important;
+        page-break-after: auto !important;
+        page-break-before: auto !important;
+        page-break-inside: auto !important;
+    }
+
+    @page {
+        size: A4 portrait;
+        margin: 0.5cm;
+    }
+
+    @media print and (max-width: 700px) {
+        @page {
+            size: A5 portrait;
+            margin: 0.2cm;
+        }
+
+        .invoice-container {
+            font-size: 9px !important;
+        }
+    }
+
+    .address-heading {
+        font-size: 1.1em;
+        text-decoration: underline;
+        margin-bottom: 2px;
+    }
+
+    .invoice-container {
+        padding: 0.5cm 0.5cm !important;
+        margin: 0 !important;
+        border: 1px solid #333 !important;
+        background: #fff !important;
+        font-size: 11px !important;
+        box-shadow: none !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+    }
+
+    .row,
+    .col-12,
+    .col-md-7,
+    .col-md-5,
+    .col-md-6,
+    .col-md-8,
+    .col-md-4 {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: flex-start !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .col-md-7,
+    .col-md-5,
+    .col-md-6,
+    .col-md-8,
+    .col-md-4 {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+    }
+
+    .table,
+    .table-bordered,
+    .invoice-items-table,
+    .summary-table {
+        font-size: 11px !important;
+        margin-bottom: 0 !important;
+        width: 100% !important;
+        page-break-inside: avoid !important;
+    }
+
+    .table th,
+    .table td,
+    .invoice-items-table th,
+    .invoice-items-table td,
+    .summary-table th,
+    .summary-table td {
+        padding: 2px 4px !important;
+        border: 1px solid #333 !important;
+        word-break: break-word !important;
+    }
+
+    .table-header,
+    .table-footer,
+    .summary-total {
+        page-break-inside: avoid !important;
+    }
+
+    hr {
+        margin: 4px 0 !important;
+        border-top: 1px solid #333 !important;
+    }
+
+    .mt-1,
+    .mt-2,
+    .mt-3,
+    .mt-4,
+    .mb-2,
+    .mb-4,
+    .py-4 {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
+
+    /* Prevent table rows from breaking across pages */
+    tr,
+    td,
+    th {
+        page-break-inside: avoid !important;
+    }
+
+    /* Hide scrollbars for print */
+    ::-webkit-scrollbar {
+        display: none !important;
+    }
+
+    .text-end {
+        text-align: right !important;
+    }
+}
+
+/* Base invoice container styles */
+.invoice-container {
+    background-color: white;
+    padding: 0.25in;
+    /* match compact section spacing */
+    border: 1px solid #ddd;
+    font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+}
+
+
+.invoice-items-table td {
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+}
+
+.summary-table {
+    font-size: 0.95rem;
+}
+
+
+
+.summary-total {
+    border-top: 2px solid #333;
+    border-bottom: 2px solid #333;
+    font-weight: bold;
+    background-color: #f9f9f9;
+}
+
+.summary-total td {
+    padding: 0.75rem 0;
+}
+
+.invoice-footer {
+    border-top: 1px solid #ddd;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.text-end {
+    text-align: right !important;
+}
+
+.text-center {
+    text-align: center;
+}
+
+
+
+
+@media (max-width: 768px) {
+    .invoice-container {
+        padding: 1px;
+    }
+
+    .invoice-header {
+        flex-direction: column;
+    }
+
+    .invoice-items-table {
+        font-size: 0.8rem;
+    }
+
+    .invoice-items-table th,
+    .invoice-items-table td {
+        padding: 0.3rem;
+    }
+}
+
+/* Print-specific layout fixes: keep gutters, reduce address gaps and remove padding in summary */
+@media print {
+
+    /* Reduce gap between address blocks to utilize width fully */
+    .address-section-row {
+        gap: 0 !important;
+    }
+
+    .company-header-row {
+        gap: 0 !important;
+    }
+
+    /* Ensure container uses printable area (leaving 1.25cm gutters so borders are inside printable area) */
+    .invoice-container {
+        width: calc(100vw - 0.5cm) !important;
+        margin-left: 1px !important;
+        margin-right: 1px !important;
+        padding-right: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Remove padding from GST/Tax summary table cells for compactness */
+    .summary-table th,
+    .summary-table td {
+        padding: 0 !important;
+    }
+
+    /* Force watermark absolute positioning and don't allow it to participate in layout */
+    .invoice-watermark-logo {
+        position: absolute !important;
+        display: block !important;
+        left: 50% !important;
+        top: 50% !important;
+        transform: translate(-50%, -50%) !important;
+        pointer-events: none !important;
+        width: 60% !important;
+        max-width: 600px !important;
+    }
+}
+
+/* New layout tweaks and typography */
+.invoice-container {
+    font-family: 'Calibri', 'Arial', Helvetica, sans-serif;
+}
+
+.company-logo {
+    max-width: 120px;
+    height: auto;
+    object-fit: contain;
+}
+
+.invoice-meta-box {
+    border: 1px solid #e6e6e6;
+    padding: 8px 12px;
+    background: #fafafa;
+    min-width: 180px;
+}
+
+.invoice-meta-box .meta-label {
+    font-weight: 600;
+    margin-right: 6px;
+}
+
+.invoice-meta-box .invoice-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+/* Alternating row shading for readability */
+.invoice-items-table tbody tr:nth-child(even) {
+    background-color: #f8f9fa;
+}
+
+/* Totals row styling */
+.table-footer {
+    border-top: 2px solid #333 !important;
+    font-weight: 700;
+    background: #fff !important;
+}
+
+/* Emphasize grand total */
+.grand-total {
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+/* Amount in words styling */
+.amount-words {
+    font-style: normal;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Signature line */
+.signature-block div:last-child {
+    margin-top: 0.6cm;
+    border-top: 1px solid #333;
+    padding-top: 4px;
+    font-size: 0.95rem;
+}
+
+/* Remove padding from summary cells on screen too for consistent look */
+.summary-table th,
+.summary-table td {
+    padding: 6px 6px !important;
+    font-size: 0.95rem;
+}
+
+/* Make sure table borders are visible at print time */
+@media print {
+    .invoice-container {
+        border: 1px solid #333 !important;
+        margin-left: 1px !important;
+        margin-right: 1px !important;
+        width: calc(100vw - 0.5cm) !important;
+        box-sizing: border-box !important;
+    }
+}
+
+/* Sectioned boxes for consistent borders, internal padding (~0.25in), and subtle style */
+.section-box {
+    border: 1px solid #dcdcdc;
+    padding: 0.25in;
+    /* ~0.635cm */
+    box-sizing: border-box;
+    background: #fff;
+    margin-bottom: 0.25in;
+    border-radius: 2px;
+}
+
+/* Apply uniform left/right gutter on screen */
+.invoice-container {
+    margin-left: 1px;
+    margin-right: 1.25cm;
+    max-width: calc(100% - 0.5cm);
+}
+
+/* Tables: consistent grid and full width inside section-box */
+.invoice-items-table,
+.summary-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.invoice-items-table th,
+.invoice-items-table td,
+.summary-table th,
+.summary-table td {
+    border: 1px solid #dcdcdc;
+    padding: 0.45rem;
+    vertical-align: middle;
+}
+
+/* Right-align numeric data consistently */
+.invoice-items-table .text-end,
+.summary-table .text-end {
+    text-align: right !important;
+}
+
+@media print {
+    .section-box {
+        padding: 0.25in !important;
+    }
+
+    .invoice-items-table th,
+    .invoice-items-table td,
+    .summary-table th,
+    .summary-table td {
+        padding: 2px 6px !important;
+        border: 1px solid #333 !important;
+    }
+
+    .invoice-container {
+        width: calc(100vw - 0.5cm) !important;
+        margin-left: 1px !important;
+        margin-right: 1px !important;
+    }
+}

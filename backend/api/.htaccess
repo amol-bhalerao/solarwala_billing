@@ -1,0 +1,4 @@
+# REMOVED: .htaccess content intentionally cleared per deployment preference (no .htaccess approach)
+# Note: Removing .htaccess removes security and rewrite protections. Ensure uploaded files are placed correctly in the 'bill' folder.
+
+</IfModule>

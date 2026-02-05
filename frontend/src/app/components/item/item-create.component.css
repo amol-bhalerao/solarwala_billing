@@ -1,0 +1,101 @@
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.text-danger {
+    color: #dc3545;
+}
+
+.card {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1rem;
+}
+
+.card-header {
+    border-bottom: 2px solid #dee2e6;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #3498db;
+    box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+}
+
+.invalid-feedback {
+    display: block;
+    font-size: 0.875rem;
+}
+
+.bg-light {
+    background-color: #f8f9fa !important;
+}
+
+h6 {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.price-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0;
+}
+
+.text-success {
+    color: #27ae60;
+}
+
+small.form-text {
+    display: block;
+    margin-top: 0.25rem;
+    color: #6c757d;
+}
+
+.input-group-text {
+    background-color: #fff;
+    border-color: #dee2e6;
+}
+
+@media (max-width: 991px) {
+    .col-lg-4 {
+        margin-top: 2rem;
+    }
+}
+
+/* Quill Rich Text Editor Styles */
+::ng-deep .ql-container {
+    font-size: 1rem;
+    border: 1px solid #dee2e6;
+    border-top: none;
+    min-height: 200px;
+}
+
+::ng-deep .ql-editor {
+    min-height: 200px;
+    padding: 1rem;
+}
+
+::ng-deep .ql-toolbar {
+    border: 1px solid #dee2e6;
+    background-color: #f8f9fa;
+    border-radius: 4px 4px 0 0;
+}
+
+::ng-deep .ql-toolbar.ql-snow .ql-picker-label {
+    color: #495057;
+}
+
+::ng-deep .ql-toolbar.ql-snow button:hover,
+::ng-deep .ql-toolbar.ql-snow button:focus,
+::ng-deep .ql-toolbar.ql-snow button.ql-active,
+::ng-deep .ql-toolbar.ql-snow .ql-picker-label:hover,
+::ng-deep .ql-toolbar.ql-snow .ql-picker-item:hover,
+::ng-deep .ql-toolbar.ql-snow .ql-picker-item.ql-selected {
+    color: #3498db;
+}
+
+::ng-deep .ql-container.ql-snow {
+    border-radius: 0 0 4px 4px;
+}

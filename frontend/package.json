@@ -1,0 +1,51 @@
+{
+  "name": "pavtibook-frontend",
+  "version": "1.0.0",
+  "description": "NaVe Pavtibook - GST-Compliant Billing System Frontend",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve --open",
+    "build": "ng build",
+    "dev": "ng serve",
+    "test": "ng test",
+    "lint": "ng lint",
+    "visual:test": "node ../../tests/visual/print_snapshot.js",
+    "visual:ci": "npm --prefix ./frontend run build && node tests/visual/print_snapshot.js"
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/animations": "^17.3.0",
+    "@angular/common": "^17.3.0",
+    "@angular/compiler": "^17.3.0",
+    "@angular/core": "^17.3.0",
+    "@angular/forms": "^17.3.0",
+    "@angular/platform-browser": "^17.3.0",
+    "@angular/platform-browser-dynamic": "^17.3.0",
+    "@angular/router": "^17.3.0",
+    "bootstrap": "^5.3.0",
+    "chart.js": "^4.4.0",
+    "moment": "^2.29.0",
+    "ng2-charts": "^4.1.0",
+    "ngx-quill": "^30.0.1",
+    "pavtibook-frontend": "file:",
+    "qrcode": "^1.5.4",
+    "quill": "^2.0.3",
+    "rxjs": "^7.8.0",
+    "tslib": "^2.6.0",
+    "zone.js": "^0.14.0"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^17.3.0",
+    "@angular/cli": "^17.3.0",
+    "@angular/compiler-cli": "^17.3.0",
+    "@types/node": "^20.0.0",
+    "@types/qrcode": "^1.5.6",
+    "@types/quill": "^2.0.14",
+    "http-server": "^14.1.1",
+    "puppeteer": "^21.0.0",
+    "typescript": "~5.2.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

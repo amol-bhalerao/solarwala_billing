@@ -1,0 +1,67 @@
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h1>Customers</h1>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary" (click)="createCustomer()">
+                    <i class="bi bi-plus"></i> Add Customer
+                </button>
+                <button class="btn btn-secondary" (click)="goBack()">Back</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error -->
+    <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+    <!-- Loading -->
+    <div class="text-center py-5" *ngIf="loading">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Customers Table -->
+    <div class="card" *ngIf="!loading && customers.length > 0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Customer Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>GST IN</th>
+                        <th>State</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let customer of customers">
+                        <td>{{ customer.customer_name }}</td>
+                        <td>{{ customer.email }}</td>
+                        <td>{{ customer.phone_number }}</td>
+                        <td>{{ customer.gst_in }}</td>
+                        <td>{{ customer.state }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" (click)="editCustomer(customer.id)" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-info" (click)="viewCustomer(customer.id)" title="View">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" (click)="deleteCustomer(customer.id)" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="alert alert-info text-center" *ngIf="!loading && customers.length === 0">
+        <p>No customers found. <a href="javascript:void(0)" (click)="createCustomer()">Add one now</a></p>
+    </div>
+</div>

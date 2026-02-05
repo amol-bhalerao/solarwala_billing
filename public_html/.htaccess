@@ -1,0 +1,5 @@
+# REMOVED: .htaccess content intentionally cleared per deployment preference (no .htaccess approach)
+
+# Note: This repository now targets a simple upload into the 'bill' folder on Hostinger and does not rely on .htaccess.
+
+# If you later need redirects or security headers, reintroduce a .htaccess with appropriate rules.

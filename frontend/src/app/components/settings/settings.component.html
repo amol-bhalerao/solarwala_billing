@@ -1,0 +1,236 @@
+<div class="settings-container">
+    <div class="settings-header">
+        <h2><i class="bi bi-gear"></i> Settings</h2>
+        <p>Configure your company information and print templates</p>
+    </div>
+
+    <!-- Alert Messages -->
+    <div class="alert alert-success" *ngIf="successMessage">
+        <i class="bi bi-check-circle"></i> {{ successMessage }}
+    </div>
+    <div class="alert alert-danger" *ngIf="error">
+        <i class="bi bi-exclamation-circle"></i> {{ error }}
+    </div>
+
+    <!-- Tabs -->
+    <div class="settings-tabs">
+        <button class="tab-button" [ngClass]="{'active': activeTab === 'print'}" (click)="setTab('print')">
+            <i class="bi bi-printer"></i> Print Settings
+        </button>
+        <button class="tab-button" [ngClass]="{'active': activeTab === 'company'}" (click)="setTab('company')">
+            <i class="bi bi-building"></i> Company Info
+        </button>
+        <button class="tab-button" [ngClass]="{'active': activeTab === 'templates'}" (click)="setTab('templates')">
+            <i class="bi bi-file-earmark-text"></i> Templates
+        </button>
+    </div>
+
+    <!-- Settings Form -->
+    <form [formGroup]="settingsForm" (ngSubmit)="onSubmit()" class="settings-form">
+
+        <!-- Print Settings Tab -->
+        <div class="tab-content" *ngIf="activeTab === 'print'">
+            <div class="form-section">
+                <h4><i class="bi bi-printer"></i> Print Settings</h4>
+
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label for="show_company_logo" class="form-label">
+                            <input type="checkbox" id="show_company_logo" formControlName="show_company_logo"
+                                class="form-check-input">
+                            Show Company Logo in Prints
+                        </label>
+                    </div>
+
+                    <div class="col-md-6 form-group">
+                        <label for="show_terms_in_print" class="form-label">
+                            <input type="checkbox" id="show_terms_in_print" formControlName="show_terms_in_print"
+                                class="form-check-input">
+                            Show Terms & Conditions
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="company_logo_url" class="form-label">Company Logo URL</label>
+                    <input type="url" id="company_logo_url" formControlName="company_logo_url" class="form-control"
+                        placeholder="https://example.com/logo.png">
+                    <small class="form-text text-muted">Logo will appear on all printed documents</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="default_currency" class="form-label">Default Currency <span
+                            class="text-danger">*</span></label>
+                    <select id="default_currency" formControlName="default_currency" class="form-select">
+                        <option value="INR">₹ Indian Rupee (INR)</option>
+                        <option value="USD">$ US Dollar (USD)</option>
+                        <option value="EUR">€ Euro (EUR)</option>
+                        <option value="GBP">£ British Pound (GBP)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Company Info Tab -->
+        <div class="tab-content" *ngIf="activeTab === 'company'">
+            <div class="form-section">
+                <h4><i class="bi bi-building"></i> Company Information</h4>
+
+                <div class="form-group">
+                    <label for="company_name" class="form-label">Company Name <span class="text-danger">*</span></label>
+                    <input type="text" id="company_name" formControlName="company_name" class="form-control"
+                        [ngClass]="{'is-invalid': settingsForm.get('company_name')?.invalid && settingsForm.get('company_name')?.touched}"
+                        placeholder="Your Company Name" value="{{ settingsForm.get('company_name')?.value }}">
+                    <div class="invalid-feedback"
+                        *ngIf="settingsForm.get('company_name')?.invalid && settingsForm.get('company_name')?.touched">
+                        Company name is required (min 3 characters)
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="company_email" class="form-label">Email <span class="text-danger">*</span></label>
+                    <input type="email" id="company_email" formControlName="company_email" class="form-control"
+                        [ngClass]="{'is-invalid': settingsForm.get('company_email')?.invalid && settingsForm.get('company_email')?.touched}"
+                        placeholder="company@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="company_phone" class="form-label">Phone <span class="text-danger">*</span></label>
+                    <input type="tel" id="company_phone" formControlName="company_phone" class="form-control"
+                        placeholder="+91 XX XXXX XXXX">
+                </div>
+
+                <div class="form-group">
+                    <label for="company_gst" class="form-label">GST IN <span class="text-danger">*</span></label>
+                    <input type="text" id="company_gst" formControlName="company_gst" class="form-control"
+                        placeholder="27AAJPT5055K1Z5">
+                </div>
+
+                <div class="form-group">
+                    <label for="company_address" class="form-label">Address <span class="text-danger">*</span></label>
+                    <quill-editor id="company_address" formControlName="company_address"
+                        [style]="{height: '80px', 'background': '#fff'}" placeholder="Street address"></quill-editor>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label for="company_city" class="form-label">City <span class="text-danger">*</span></label>
+                        <input type="text" id="company_city" formControlName="company_city" class="form-control"
+                            placeholder="City">
+                    </div>
+
+                    <div class="col-md-6 form-group">
+                        <label for="company_state" class="form-label">State <span class="text-danger">*</span></label>
+                        <input type="text" id="company_state" formControlName="company_state" class="form-control"
+                            placeholder="State">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="company_pincode" class="form-label">Pincode <span class="text-danger">*</span></label>
+                    <input type="text" id="company_pincode" formControlName="company_pincode" class="form-control"
+                        placeholder="000000">
+                </div>
+            </div>
+        </div>
+
+        <!-- Templates Tab -->
+        <div class="tab-content" *ngIf="activeTab === 'templates'">
+            <div class="form-section">
+                <h4><i class="bi bi-file-earmark-text"></i> Print Templates</h4>
+
+                <!-- Invoice Template -->
+                <div class="template-section">
+                    <h5><i class="bi bi-file-earmark-text"></i> Invoice</h5>
+
+                    <div class="form-group">
+                        <label for="invoice_header_text" class="form-label">Header Text <span
+                                class="text-danger">*</span></label>
+                        <input type="text" id="invoice_header_text" formControlName="invoice_header_text"
+                            class="form-control" placeholder="TAX INVOICE">
+                        <small class="form-text text-muted">Appears at the top of invoice prints</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="invoice_footer_text" class="form-label">Footer Text <span
+                                class="text-danger">*</span></label>
+                        <input type="text" id="invoice_footer_text" formControlName="invoice_footer_text"
+                            class="form-control" placeholder="Thank you for your business!">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="invoice_terms_conditions" class="form-label">Terms & Conditions</label>
+                        <quill-editor id="invoice_terms_conditions" formControlName="invoice_terms_conditions"
+                            [style]="{height: '80px', 'background': '#fff'}"
+                            placeholder="Enter your standard terms and conditions for invoices"></quill-editor>
+                    </div>
+                </div>
+
+                <!-- E-Way Bill Template -->
+                <div class="template-section">
+                    <h5><i class="bi bi-truck"></i> E-Way Bill</h5>
+
+                    <div class="form-group">
+                        <label for="eway_bill_header_text" class="form-label">Header Text <span
+                                class="text-danger">*</span></label>
+                        <input type="text" id="eway_bill_header_text" formControlName="eway_bill_header_text"
+                            class="form-control" placeholder="E-WAY BILL">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="eway_bill_footer_text" class="form-label">Footer Text <span
+                                class="text-danger">*</span></label>
+                        <input type="text" id="eway_bill_footer_text" formControlName="eway_bill_footer_text"
+                            class="form-control" placeholder="Keep this bill for your records">
+                    </div>
+                </div>
+
+                <!-- Quotation Template -->
+                <div class="template-section">
+                    <h5><i class="bi bi-file-text"></i> Quotation</h5>
+
+                    <div class="form-group">
+                        <label for="quotation_header_text" class="form-label">Header Text</label>
+                        <input type="text" id="quotation_header_text" formControlName="quotation_header_text"
+                            class="form-control" placeholder="QUOTATION">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quotation_footer_text" class="form-label">Footer Text</label>
+                        <input type="text" id="quotation_footer_text" formControlName="quotation_footer_text"
+                            class="form-control" placeholder="Valid for 30 days">
+                    </div>
+                </div>
+
+                <!-- Default Payment Terms -->
+                <div class="template-section">
+                    <h5><i class="bi bi-credit-card"></i> Payment Terms</h5>
+
+                    <div class="form-group">
+                        <label for="default_payment_terms" class="form-label">Default Payment Terms</label>
+                        <input type="text" id="default_payment_terms" formControlName="default_payment_terms"
+                            class="form-control" placeholder="Net 30">
+                        <small class="form-text text-muted">Used as default when creating invoices</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="loading">
+                <i class="bi bi-save"></i> {{ loading ? 'Saving...' : 'Save Settings' }}
+            </button>
+            <button type="button" class="btn btn-secondary" (click)="resetForm()">
+                <i class="bi bi-arrow-clockwise"></i> Reset
+            </button>
+            <button type="button" class="btn btn-outline-primary" (click)="exportSettings()">
+                <i class="bi bi-download"></i> Export
+            </button>
+            <label class="btn btn-outline-primary">
+                <i class="bi bi-upload"></i> Import
+                <input type="file" accept=".json" (change)="importSettings($event)" style="display: none;">
+            </label>
+        </div>
+    </form>
+</div>

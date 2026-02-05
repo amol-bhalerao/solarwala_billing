@@ -1,0 +1,198 @@
+<!-- GST details conditional rendering already added above -->
+
+<div class="container-fluid py-4 invoice-print-root">
+    <!-- Action Buttons (normal view - visible when not in print-mode) -->
+    <div *ngIf="!printMode" class="row mb-4 action-bar">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h1 class="invoice-heading">Quotation View</h1>
+            <div class="d-flex action-buttons">
+                <button class="btn btn-primary print-btn px-3 py-1"
+                    style="font-size:1em;min-width:120px;min-height:36px;" (click)="print()">
+                    <i class="bi bi-printer"></i> Print
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Print-mode action bar (shows on dedicated print page; hidden when printing via d-print-none) -->
+    <div *ngIf="printMode" class="row mb-4 action-bar d-print-none">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h1 class="invoice-heading">Quotation View</h1>
+            <div class="d-flex action-buttons">
+                <button class="btn btn-primary print-btn px-3 py-1 d-print-none"
+                    style="font-size:1em;min-width:120px;min-height:36px;" (click)="print()">
+                    <i class="bi bi-printer"></i> Print
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="invoice-container">
+        <!-- Watermark for quotation print pages (faint & fixed) -->
+        <img *ngIf="printMode && quotation?.company_logo_url" [src]="quotation.company_logo_url" alt="Watermark Logo"
+            class="invoice-watermark-logo" />
+        <!-- Top: Logo and Business Name -->
+        <div class="row align-items-center mb-2">
+            <div class="col-12 text-center">
+                <!-- <img *ngIf="quotation?.company_logo_url" [src]="quotation?.company_logo_url" alt="Logo"
+                    class="company-logo-header" /> -->
+                <span class="company-title">{{ quotation?.business_name || quotation?.company_name }}</span>
+            </div>
+        </div>
+
+        <!-- Address Centered -->
+        <div class="row mb-2">
+            <div class="col-12 text-center">
+                <div class="company-address-details">
+                    <div>
+                        {{ quotation?.address_line1 || quotation?.company_address }}{{ quotation?.address_line2 ? ', ' +
+                        quotation?.address_line2 : '' }}
+                        {{ quotation?.city ? ', ' + quotation?.city : '' }}{{ quotation?.state ? ', ' + quotation?.state
+                        : '' }}{{ quotation?.postal_code ? ' - ' + quotation?.postal_code : '' }}
+                    </div>
+                    <div>
+                        GSTIN/UIN: {{ quotation?.gstin || quotation?.company_gst }}
+                        <span *ngIf="quotation?.state_code">| State Code: {{ quotation?.state_code }}</span>
+                        <span *ngIf="quotation?.email">| Email: {{ quotation?.email }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Quotation Title -->
+        <div class="row mb-2">
+            <div class="col-12 text-center">
+                <h2 class="quotation-title">Quotation</h2>
+            </div>
+        </div>
+        <!-- Customer Address and Quotation Details Row -->
+        <div class="quotation-details-row">
+            <div class="quotation-details-address address-block">
+                <div class="address-heading"><strong>To</strong></div>
+                <div>{{ quotation?.customer_name }}</div>
+                <div>{{ quotation?.customer_address }}</div>
+                <div>{{ quotation?.customer_city }}, {{ quotation?.customer_state }} - {{
+                    quotation?.customer_postal_code }}</div>
+                <div>GSTIN/UIN: {{ quotation?.customer_gstin }}</div>
+                <div>State Name: {{ quotation?.customer_state }}, Code: {{ quotation?.customer_state_code }}</div>
+            </div>
+            <div class="quotation-details-info">
+                <div class="invoice-title">QUOTATION</div>
+                <div><strong>Quotation No:</strong> {{ quotation?.quotation_number }}</div>
+                <div><strong>Date:</strong> {{ quotation?.quotation_date | date: 'dd-MMM-yy' }}</div>
+                <div *ngIf="quotation.expiry_date"><strong>Expiry Date:</strong> {{ quotation.expiry_date | date:
+                    'dd-MMM-yy' }}</div>
+                <ng-container *ngIf="quotation.with_gst">
+                    <div><strong>GST Rate:</strong> {{ quotation.items?.length ? (getGstRate(quotation.items[0])) : ''
+                        }}%</div>
+                </ng-container>
+            </div>
+        </div>
+        <!-- Quotation Items Table -->
+        <div class="row mt-3">
+            <div class="col-12">
+                <h5 class="fw-bold mb-2">Quotation Items</h5>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <table class="table table-bordered invoice-items-table mb-0" style="font-size:0.97em;">
+                    <thead>
+                        <tr class="table-header">
+                            <th class="text-center" style="width: 5%">Sr No.</th>
+                            <th style="width: auto">Description of Goods</th>
+                            <th class="text-center" style="width: 10%">Qty</th>
+                            <th class="text-end" style="width: 10%">Rate</th>
+                            <ng-container *ngIf="quotation.with_gst">
+                                <th class="text-end" style="width: 8%">GST Rate (%)</th>
+                                <th class="text-end" style="width: 10%">GST Amount</th>
+                            </ng-container>
+                            <th class="text-end" style="width: 12%">Total Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of quotation.items; let i = index">
+                            <td class="text-center">{{ i + 1 }}</td>
+                            <td>
+                                <div><strong>
+                                        <span *ngIf="item.hsn_sac_code">[{{ item.hsn_sac_code }}] </span>{{
+                                        item.item_name || item.name }}
+                                    </strong></div>
+                                <span class="invoice-item-description" [innerHTML]="item.item_description"></span>
+
+
+                            </td>
+                            <td class="text-center">{{ item.quantity }} {{ item.unit_of_measurement }}</td>
+                            <td class="text-end">₹{{ (item.unit_price || item.price) | formatAmount }} <span
+                                    class="text-muted small">/{{ item.unit_of_measurement || '' }}</span></td>
+                            <ng-container *ngIf="quotation.with_gst">
+                                <td class="text-end">{{ getGstRate(item) }}%</td>
+                                <td class="text-end">₹{{ ((+item.cgst_amount || 0) + (+item.sgst_amount || 0) +
+                                    (+item.igst_amount || 0)) | number:'1.2-2' }}</td>
+                            </ng-container>
+                            <td class="text-end">₹{{ (item.unit_price ? +item.unit_price : +item.price) * +item.quantity
+                                + ((quotation.with_gst ? ((+item.cgst_amount || 0) + (+item.sgst_amount || 0) +
+                                (+item.igst_amount || 0)) : 0) ) | number:'1.2-2' }}</td>
+                        </tr>
+                        <tr class="table-footer">
+                            <td [attr.colspan]="quotation.with_gst ? 4 : 3" class="text-end">
+                                <strong>Total</strong>
+                            </td>
+                            <td *ngIf="quotation.with_gst" class="text-end"></td>
+                            <td *ngIf="quotation.with_gst" class="text-end"></td>
+                            <td class="text-end"><strong>₹{{ quotation.grand_total | number:'1.2-2' }}</strong></td>
+                        </tr>
+                        <tr>
+                            <td [attr.colspan]="quotation.with_gst ? 7 : 5" class="text-end">
+                                <em>Amount in words:</em>
+                                <span class="amount-in-words">{{ quotation.grand_total | amountInWords:'en' }}</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- Terms & Notes Section (full width, page break before if needed) -->
+        <div class="row print-last-page mt-4">
+            <div class="col-12">
+                <hr>
+                <div class="row align-items-center" style="border-bottom:1px solid #333;">
+                    <div class="col-md-6 col-12 mb-2 mb-md-0">
+                        <div><strong>Terms & Conditions:</strong></div>
+                        <div class="invoice-items-table"
+                            [innerHTML]="quotation.terms_and_conditions || quotation.terms"></div>
+                    </div>
+                    <div class="col-md-6 col-12">
+                        <div><strong>Notes:</strong></div>
+                        <div class="invoice-items-table" [innerHTML]="quotation.notes"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Signature Section (bottom right) -->
+        <div class="row mt-5">
+            <div class="col-6"></div>
+            <div class="col-6 text-end">
+                <div class="signature-block">
+                    <!-- <div class="signature-line"></div> -->
+                    <div class="signature-label">Authorized Signature</div>
+                </div>
+            </div>
+        </div>
+        <div class="computer-generated-note text-center small mt-3">This is a Computer Generated Quotation</div>
+    </div>
+</div>
+
+<div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border"></div>
+</div>
+<div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+<div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+<!-- Add this helper in your component TypeScript if not present -->
+<!--
+getGstRate(item: any): string {
+  if (!item) return '';
+  return item.cgst_percentage && item.cgst_percentage !== '0.00' ? item.cgst_percentage :
+         item.sgst_percentage && item.sgst_percentage !== '0.00' ? item.sgst_percentage :
+         item.igst_percentage && item.igst_percentage !== '0.00' ? item.igst_percentage : '0.00';
+}
+-->

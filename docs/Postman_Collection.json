@@ -1,0 +1,843 @@
+{
+  "info": {
+    "_postman_id": "nave-pavtibook-collection",
+    "name": "NaVe Pavtibook API",
+    "description": "Complete API collection for NaVe Pavtibook GST Billing System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Signup Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set('admin_id', pm.response.json().data.admin_id);",
+                  "    console.log('Admin signup successful');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"email\": \"admin@navepavtibook.com\",\n  \"password\": \"Admin@123\",\n  \"confirm_password\": \"Admin@123\",\n  \"first_name\": \"Admin\",\n  \"last_name\": \"User\",\n  \"mobile\": \"9876543210\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/signup",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "signup"]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.environment.set('token', jsonData.data.token);",
+                  "    pm.environment.set('admin_id', jsonData.data.admin.id);",
+                  "    console.log('Login successful. Token saved.');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/profile",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"Admin@123\",\n  \"new_password\": \"Admin@1234\",\n  \"confirm_password\": \"Admin@1234\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/change-password",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "change-password"]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Business Setup",
+      "item": [
+        {
+          "name": "Get Business Setup",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/businesssetup",
+              "host": ["{{base_url}}"],
+              "path": ["businesssetup"]
+            }
+          }
+        },
+        {
+          "name": "Create Business Setup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"business_name\": \"NaVe Solutions Pvt Ltd\",\n  \"business_type\": \"Private\",\n  \"address_line1\": \"Aurangabad\",\n  \"city\": \"Aurangabad\",\n  \"state\": \"Maharashtra\",\n  \"state_code\": \"27\",\n  \"postal_code\": \"431001\",\n  \"gstin\": \"27AABCT1234H1Z0\",\n  \"pan\": \"AAACR5055K\",\n  \"email\": \"info@navesolutions.com\",\n  \"phone\": \"9876543210\",\n  \"bank_name\": \"State Bank of India\",\n  \"account_number\": \"12345678901234\",\n  \"ifsc_code\": \"SBIN0001234\",\n  \"account_holder_name\": \"NaVe Solutions\",\n  \"terms_and_conditions\": \"Payment due within 30 days\",\n  \"declaration\": \"I declare that this invoice is prepared in accordance with GST rules\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/businesssetup",
+              "host": ["{{base_url}}"],
+              "path": ["businesssetup"]
+            }
+          }
+        },
+        {
+          "name": "Update Business Setup",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"business_name\": \"NaVe Solutions Pvt Ltd\",\n  \"phone\": \"9876543210\",\n  \"email\": \"info@navesolutions.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/businesssetup",
+              "host": ["{{base_url}}"],
+              "path": ["businesssetup"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Items/Products",
+      "item": [
+        {
+          "name": "Get All Items",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/item?page=1&per_page=10",
+              "host": ["{{base_url}}"],
+              "path": ["item"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_name\": \"ACDB Single Phase 32A\",\n  \"hsn_code\": \"853710\",\n  \"unit_price\": 2800.00,\n  \"cgst_percentage\": 9,\n  \"sgst_percentage\": 9,\n  \"igst_percentage\": 18,\n  \"unit_of_measurement\": \"Nos\",\n  \"description\": \"Single phase ACDB with 32A capacity\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/item",
+              "host": ["{{base_url}}"],
+              "path": ["item"]
+            }
+          }
+        },
+        {
+          "name": "Search Items",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/item/search?q=ACDB",
+              "host": ["{{base_url}}"],
+              "path": ["item", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "ACDB"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Item by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/item/1",
+              "host": ["{{base_url}}"],
+              "path": ["item", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Item",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_name\": \"ACDB Single Phase 32A - Updated\",\n  \"unit_price\": 2900.00\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/item/1",
+              "host": ["{{base_url}}"],
+              "path": ["item", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Item",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/item/1",
+              "host": ["{{base_url}}"],
+              "path": ["item", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "Get All Customers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/customer?page=1&per_page=10",
+              "host": ["{{base_url}}"],
+              "path": ["customer"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_name\": \"Able Technoficient Pvt Ltd\",\n  \"customer_type\": \"Business\",\n  \"email\": \"info@abletech.com\",\n  \"mobile_primary\": \"9876543210\",\n  \"mobile_secondary\": \"9123456789\",\n  \"gstin\": \"27AABCT1234H1Z0\",\n  \"address_line1\": \"Kiradpura\",\n  \"address_line2\": \"\",\n  \"city\": \"Aurangabad\",\n  \"state\": \"Maharashtra\",\n  \"state_code\": \"27\",\n  \"postal_code\": \"431001\",\n  \"opening_balance\": 5000,\n  \"credit_limit\": 100000\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/customer",
+              "host": ["{{base_url}}"],
+              "path": ["customer"]
+            }
+          }
+        },
+        {
+          "name": "Search Customers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/customer/search?q=Able",
+              "host": ["{{base_url}}"],
+              "path": ["customer", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Able"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Customer by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/customer/1",
+              "host": ["{{base_url}}"],
+              "path": ["customer", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Customer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_name\": \"Able Technoficient Pvt Ltd - Branch\",\n  \"mobile_primary\": \"9876543211\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/customer/1",
+              "host": ["{{base_url}}"],
+              "path": ["customer", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Customer",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/customer/1",
+              "host": ["{{base_url}}"],
+              "path": ["customer", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invoices",
+      "item": [
+        {
+          "name": "Get All Invoices",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/invoice?page=1&per_page=10",
+              "host": ["{{base_url}}"],
+              "path": ["invoice"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": 1,\n  \"invoice_type\": \"Tax Invoice\",\n  \"supply_type\": \"Outward Supply\",\n  \"invoice_date\": \"2024-01-15\",\n  \"due_date\": \"2024-02-15\",\n  \"notes\": \"Payment against proforma invoice\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/invoice",
+              "host": ["{{base_url}}"],
+              "path": ["invoice"]
+            }
+          }
+        },
+        {
+          "name": "Get Invoice by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/invoice/1",
+              "host": ["{{base_url}}"],
+              "path": ["invoice", "1"]
+            }
+          }
+        },
+        {
+          "name": "Add Item to Invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": 1,\n  \"quantity\": 10,\n  \"unit_price\": 2800\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/invoice/1/item",
+              "host": ["{{base_url}}"],
+              "path": ["invoice", "1", "item"]
+            }
+          }
+        },
+        {
+          "name": "Finalize Invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/invoice/1/finalize",
+              "host": ["{{base_url}}"],
+              "path": ["invoice", "1", "finalize"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "E-Way Bills",
+      "item": [
+        {
+          "name": "Create E-Way Bill",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invoice_id\": 1,\n  \"vehicle_number\": \"MH09AB1234\",\n  \"distance\": 250\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/ewaybill/create",
+              "host": ["{{base_url}}"],
+              "path": ["ewaybill", "create"]
+            }
+          }
+        },
+        {
+          "name": "Get E-Way Bill",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ewaybill/1",
+              "host": ["{{base_url}}"],
+              "path": ["ewaybill", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get E-Way Bill for Invoice",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ewaybill/invoice/1",
+              "host": ["{{base_url}}"],
+              "path": ["ewaybill", "invoice", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update E-Way Bill Status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"In-Transit\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/ewaybill/1/status",
+              "host": ["{{base_url}}"],
+              "path": ["ewaybill", "1", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Dashboard Overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard/overview",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "overview"]
+            }
+          }
+        },
+        {
+          "name": "Monthly Invoices Trend",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard/invoices-by-month",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "invoices-by-month"]
+            }
+          }
+        },
+        {
+          "name": "Customer Ledger",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard/customer-ledger?page=1&per_page=10",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "customer-ledger"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Top Customers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard/top-customers",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "top-customers"]
+            }
+          }
+        },
+        {
+          "name": "Payment Status Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard/payment-status",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "payment-status"]
+            }
+          }
+        },
+        {
+          "name": "Outstanding Invoices",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard/outstanding-invoices?page=1&per_page=10",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "outstanding-invoices"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_id",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

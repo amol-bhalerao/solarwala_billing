@@ -1,0 +1,57 @@
+<div class="modal d-block" tabindex="-1" role="dialog" style="background: rgba(0,0,0,0.35);">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Collect Payment</h5>
+                <button type="button" class="btn-close" aria-label="Close" (click)="dismiss()"></button>
+            </div>
+            <div class="modal-body">
+                <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+                <div class="mb-3">
+                    <label class="form-label">Amount</label>
+                    <input type="number" class="form-control" [(ngModel)]="paymentForm.amount" min="0" />
+                    <div class="form-text text-muted">Pending: ₹{{ pendingAmount | number:'1.2-2' }}</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Method</label>
+                    <select class="form-select" [(ngModel)]="paymentForm.method">
+                        <option value="cash">Cash</option>
+                        <option value="bank">Bank Transfer</option>
+                        <option value="cheque">Cheque</option>
+                        <option value="online">Online Payment</option>
+                    </select>
+                </div>
+
+                <div *ngIf="isChequeMethod()" class="mb-3">
+                    <label class="form-label">Cheque Number</label>
+                    <input type="text" class="form-control" [(ngModel)]="paymentForm.cheque_number" />
+                    <label class="form-label mt-2">Cheque Date</label>
+                    <input type="date" class="form-control" [(ngModel)]="paymentForm.cheque_date" />
+                    <label class="form-label mt-2">Bank Name</label>
+                    <input type="text" class="form-control" [(ngModel)]="paymentForm.bank_name" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Reference / Transaction No. (optional)</label>
+                    <input type="text" class="form-control" [(ngModel)]="paymentForm.reference_number" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Notes (optional)</label>
+                    <textarea class="form-control" rows="3" [(ngModel)]="paymentForm.notes"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" (click)="dismiss()">Cancel</button>
+                <button type="button" class="btn btn-primary" [disabled]="!isAmountValid() || submitting"
+                    (click)="submit()">
+                    <span *ngIf="submitting" class="spinner-border spinner-border-sm me-2" role="status"
+                        aria-hidden="true"></span>
+                    Submit Payment
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

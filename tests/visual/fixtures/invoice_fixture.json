@@ -1,0 +1,26 @@
+{
+  "id": 1,
+  "business_name": "Demo Company Pvt Ltd",
+  "company_logo_url": "assets/logo.png",
+  "address_line1": "123 Demo Street",
+  "city": "Demo City",
+  "state": "Demo State",
+  "postal_code": "123456",
+  "gstin": "12ABCDE3456F7Z8",
+  "invoice_number": "INV-2026-001",
+  "invoice_date": "2026-02-01",
+  "customer_name": "Mr. Test Customer",
+  "customer_address": "456 Client Ave",
+  "customer_city": "Client City",
+  "customer_state": "Client State",
+  "customer_postal_code": "654321",
+  "customer_gstin": "34FGHIJ7890K1L2",
+  "items": [
+    { "item_name": "Product A", "item_description": "High quality product A", "hsn_sac_code": "1001", "quantity": 2, "unit_of_measurement": "pcs", "unit_price": 5000, "taxable_amount": 10000, "cgst_percentage": 9, "sgst_percentage": 9, "cgst_amount": 900, "sgst_amount": 900 },
+    { "item_name": "Service B", "item_description": "Consultation", "hsn_sac_code": "9983", "quantity": 1, "unit_of_measurement": "hr", "unit_price": 2500, "taxable_amount": 2500, "cgst_percentage": 9, "sgst_percentage": 9, "cgst_amount": 225, "sgst_amount": 225 }
+  ],
+  "grand_total": 12950,
+  "received_amount": 0,
+  "pending_amount": 12950,
+  "payments": []
+}

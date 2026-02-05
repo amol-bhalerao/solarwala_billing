@@ -1,0 +1,89 @@
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h1>Generate E-Way Bill</h1>
+            <button class="btn btn-secondary" (click)="goBack()">Back</button>
+        </div>
+    </div>
+
+    <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+    <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+
+    <form [formGroup]="createForm" (ngSubmit)="onSubmit()" class="card p-4">
+        <div class="mb-3">
+            <label for="invoice_id" class="form-label">Select Invoice <span class="text-danger">*</span></label>
+            <select id="invoice_id" formControlName="invoice_id" class="form-select" required>
+                <option value="">-- Select Invoice --</option>
+                <option *ngFor="let inv of invoices" [value]="inv.id">{{ inv.invoice_number }} - {{ inv.customer_name }}
+                </option>
+            </select>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label for="distance_km" class="form-label">Distance (KM) <span class="text-danger">*</span></label>
+                <input type="number" id="distance_km" formControlName="distance_km" class="form-control" min="1">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="vehicle_number" class="form-label">Vehicle Number <span class="text-danger">*</span></label>
+                <input type="text" id="vehicle_number" formControlName="vehicle_number" class="form-control">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="vehicle_type" class="form-label">Vehicle Type <span class="text-danger">*</span></label>
+                <select id="vehicle_type" formControlName="vehicle_type" class="form-select">
+                    <option value="Road">Road</option>
+                    <option value="Rail">Rail</option>
+                    <option value="Air">Air</option>
+                    <option value="Ship">Ship</option>
+                </select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label for="transporter_id" class="form-label">Transporter <span class="text-danger">*</span></label>
+                <select id="transporter_id" formControlName="transporter_id" class="form-select" required>
+                    <option value="">-- Select Transporter --</option>
+                    <option *ngFor="let t of transporters" [value]="t.id">{{ t.transport_name }} ({{ t.vehicle_number
+                        }})</option>
+                </select>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="transporter_name" class="form-label">Transporter Name</label>
+                <input type="text" id="transporter_name" formControlName="transporter_name" class="form-control">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="gst_in_transporter" class="form-label">Transporter GSTIN</label>
+                <input type="text" id="gst_in_transporter" formControlName="gst_in_transporter" class="form-control">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label for="supply_type" class="form-label">Supply Type</label>
+                <select id="supply_type" formControlName="supply_type" class="form-select">
+                    <option value="Outward-Supply">Outward-Supply</option>
+                    <option value="Inward-Supply">Inward-Supply</option>
+                </select>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="transaction_type" class="form-label">Transaction Type</label>
+                <select id="transaction_type" formControlName="transaction_type" class="form-select">
+                    <option value="Regular">Regular</option>
+                    <option value="Bill To Ship To">Bill To Ship To</option>
+                </select>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="sub_transaction_type" class="form-label">Sub Transaction Type</label>
+                <select id="sub_transaction_type" formControlName="sub_transaction_type" class="form-select">
+                    <option value="Supply">Supply</option>
+                    <option value="Import">Import</option>
+                    <option value="Export">Export</option>
+                </select>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end mt-3">
+            <button class="btn btn-primary" type="submit" [disabled]="loading">
+                <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                Generate E-Way Bill
+            </button>
+        </div>
+    </form>
+</div>

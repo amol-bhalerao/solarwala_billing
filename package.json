@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "ngx-qrcode2": "^9.0.0"
+  },
+  "devDependencies": {
+    "puppeteer": "^21.0.0",
+    "http-server": "^14.1.1"
+  },
+  "scripts": {
+    "visual:test": "node tests/visual/print_snapshot.js"
+  }
+}

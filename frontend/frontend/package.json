@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "pavtibook-frontend": "file:.."
+  }
+}

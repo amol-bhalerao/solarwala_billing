@@ -1,0 +1,75 @@
+<nav class="sidebar" [ngClass]="{'open': isOpen}">
+    <!-- Sidebar Header with Close Button -->
+    <div class="sidebar-header">
+        <h5 class="mb-0">NaVe Pavtibook</h5>
+        <button class="btn-close-sidebar d-lg-none" (click)="closeSidebar.emit()" title="Close Sidebar">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <!-- User Info -->
+    <div class="user-info" *ngIf="user">
+        <div class="user-avatar">{{ user.name?.charAt(0)?.toUpperCase() || 'A' }}</div>
+        <div>
+            <p class="user-name">{{ user.name }}</p>
+            <p class="user-email">{{ user.email }}</p>
+        </div>
+    </div>
+
+    <!-- Navigation Menu -->
+    <ul class="nav-menu">
+        <li class="nav-item">
+            <a class="nav-link" (click)="navigate('/dashboard')">
+                <i class="bi bi-speedometer2"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" (click)="navigate('/invoices')">
+                <i class="bi bi-file-earmark-text"></i>
+                <span>Invoices</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" (click)="navigate('/quotations')">
+                <i class="bi bi-file-text"></i>
+                <span>Quotations</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" (click)="navigate('/customers')">
+                <i class="bi bi-people"></i>
+                <span>Customers</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" (click)="navigate('/items')">
+                <i class="bi bi-box"></i>
+                <span>Items</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" (click)="navigate('/eway-bills')">
+                <i class="bi bi-truck"></i>
+                <span>E-Way Bills</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" (click)="navigate('/transporters')">
+                <i class="bi bi-truck"></i>
+                <span>Transporters</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" (click)="navigate('/settings')">
+                <i class="bi bi-gear"></i>
+                <span>Settings</span>
+            </a>
+        </li>
+    </ul>
+</nav>

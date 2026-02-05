@@ -1,0 +1,64 @@
+.card {
+    border: 1px solid #dee2e6;
+    border-radius: 0.25rem;
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    padding: 1rem;
+}
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+strong {
+    color: #333;
+}
+
+p {
+    margin-bottom: 0;
+    color: #666;
+}
+
+.btn-sm {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+.gap-2 {
+    gap: 0.5rem;
+}
+
+/* Quill Editor Styling */
+::ng-deep .ql-container {
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+::ng-deep .ql-editor {
+    min-height: 150px;
+    padding: 12px;
+}
+
+::ng-deep .ql-toolbar {
+    border: 1px solid #dee2e6;
+    border-radius: 0.25rem 0.25rem 0 0;
+}
+
+::ng-deep .ql-container {
+    border: 1px solid #dee2e6;
+    border-top: none;
+    border-radius: 0 0 0.25rem 0.25rem;
+}
+
+::ng-deep .ql-viewer {
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+::ng-deep .ql-viewer p {
+    margin-bottom: 0.5rem;
+}

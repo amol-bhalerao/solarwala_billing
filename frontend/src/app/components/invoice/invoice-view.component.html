@@ -1,0 +1,254 @@
+<div class="container-fluid py-4 invoice-print-root">
+    <!-- Loading -->
+    <div class="text-center py-5" *ngIf="loading">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Error -->
+    <div class="alert alert-danger alert-dismissible fade show" *ngIf="error && !loading" role="alert">
+        <i class="bi bi-exclamation-circle"></i> {{ error }}
+        <button type="button" class="btn-close" (click)="error = ''"></button>
+    </div>
+
+    <!-- Content -->
+    <div *ngIf="!loading && invoice">
+        <!-- Action Buttons (hidden in print) -->
+        <div *ngIf="!printMode" class="row mb-4 action-bar d-print-none">
+            <div *ngIf="!loading && !invoice" class="alert alert-warning text-center" style="margin-top:2rem;">
+                <strong>Invoice data not loaded.</strong> Please check if the invoice exists and is accessible.<br>
+                (If you see this, print preview will be blank.)
+            </div>
+            <div class="col-12 d-flex justify-content-between align-items-center">
+                <h1 class="invoice-heading">Invoice View</h1>
+                <div class="d-flex gap-2 action-buttons">
+                    <button class="btn btn-primary" (click)="printInvoice()">
+                        <i class="bi bi-printer"></i> Print Invoice
+                    </button>
+                    <button class="btn btn-outline-primary" (click)="editInvoice()">
+                        <i class="bi bi-pencil"></i> Edit
+                    </button>
+                    <button class="btn btn-success" (click)="toggleCollectPayment()">
+                        <i class="bi bi-currency-dollar"></i> Collect Payment
+                    </button>
+                    <button class="btn btn-secondary" (click)="goBack()">Back</button>
+                </div>
+            </div>
+        </div>
+        <!-- Print-mode action bar (shows on dedicated print page; hidden when actually printing) -->
+        <div *ngIf="printMode" class="row mb-4 action-bar d-print-none">
+            <div class="col-12 d-flex justify-content-between align-items-center">
+                <h1 class="invoice-heading">Invoice View</h1>
+                <div class="d-flex gap-2 action-buttons">
+                    <button class="btn btn-primary" (click)="printInvoice()">
+                        <i class="bi bi-printer"></i> Print Invoice
+                    </button>
+                    <button class="btn btn-secondary" (click)="goBack()">Back</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Invoice Template (PDF-style, boxed, print-optimized) -->
+        <div class="row">
+            <div class="col-12">
+                <div class="invoice-container">
+                    <!-- Watermark logo (faint, centered, behind content - only on print pages) -->
+                    <img *ngIf="printMode && invoice?.company_logo_url" [src]="invoice?.company_logo_url"
+                        alt="Watermark Logo" class="invoice-watermark-logo" />
+                    <!-- Header: Company Logo (left) and Invoice Metadata box (right) -->
+                    <div class="section-box company-header-row">
+                        <div class="company-header-left d-flex align-items-start">
+                            <div class="logo-block me-3">
+                                <img *ngIf="invoice?.company_logo_url" [src]="invoice?.company_logo_url" alt="Logo"
+                                    class="company-logo" />
+                            </div>
+                            <div class="company-info">
+                                <div class="company-title">{{ invoice?.business_name }}</div>
+                                <div class="company-address-details">
+                                    <div>{{ invoice?.address_line1 }}{{ invoice?.address_line2 ? ', ' +
+                                        invoice?.address_line2 : '' }}</div>
+                                    <div>{{ invoice?.city }}, {{ invoice?.state }} - {{ invoice?.postal_code }}</div>
+                                    <div *ngIf="invoice?.gstin">GSTIN/UIN: {{ invoice?.gstin }}</div>
+                                    <div *ngIf="invoice?.email">E-Mail: {{ invoice?.email }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="company-header-right invoice-meta-box text-end">
+                            <div class="invoice-title">TAX INVOICE</div>
+                            <div><span class="meta-label">Invoice No:</span> <span class="meta-value">{{
+                                    invoice?.invoice_number }}</span></div>
+                            <div><span class="meta-label">Date:</span> <span class="meta-value">{{ invoice?.invoice_date
+                                    | date: 'dd-MMM-yy' }}</span></div>
+                            <div *ngIf="invoice?.gstin"><span class="meta-label">GSTIN:</span> <span
+                                    class="meta-value">{{ invoice?.gstin }}</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Address Sections: Bill To and Ship To (two neat columns) -->
+                    <div class="section-box address-section-row row mt-2">
+                        <div class="address-block col-md-6">
+                            <div class="address-heading"><strong>Bill To</strong></div>
+                            <div>{{ invoice?.customer_name }}</div>
+                            <div>{{ invoice?.customer_address }}</div>
+                            <div>{{ invoice?.customer_city }}, {{ invoice?.customer_state }} - {{
+                                invoice?.customer_postal_code }}</div>
+                            <div *ngIf="invoice?.customer_gstin">GSTIN/UIN: {{ invoice?.customer_gstin }}</div>
+                        </div>
+                        <div class="address-block col-md-6">
+                            <div class="address-heading"><strong>Ship To</strong></div>
+                            <div>{{ invoice?.consignee_name || invoice?.customer_name }}</div>
+                            <div>{{ invoice?.consignee_address || invoice?.customer_address }}</div>
+                            <div>{{ invoice?.consignee_city || invoice?.customer_city }}, {{ invoice?.consignee_state ||
+                                invoice?.customer_state }} - {{ invoice?.consignee_postal_code ||
+                                invoice?.customer_postal_code }}</div>
+                            <div *ngIf="invoice?.consignee_gstin || invoice?.customer_gstin">GSTIN/UIN: {{
+                                invoice?.consignee_gstin || invoice?.customer_gstin }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Items Table (with description, total qty/amount, always visible) -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h5 class="fw-bold mb-2">Invoice Items</h5>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 section-box">
+                            <table class="table table-bordered invoice-items-table mb-0" style="font-size:0.97em;">
+                                <thead>
+                                    <tr class="table-header">
+                                        <th class="text-center" style="width: 5%">Sr No.</th>
+                                        <th style="width: auto">Description</th>
+                                        <th class="text-center" style="width: 10%">HSN/SAC</th>
+                                        <th class="text-end" style="width: 8%">Qty</th>
+                                        <th class="text-end" style="width: 10%">Rate</th>
+                                        <th class="text-end">Taxable Amount</th>
+                                        <th class="text-center" style="width: 7%">GST %</th>
+                                        <th class="text-end" style="width: 10%">GST Amount</th>
+                                        <th class="text-end" style="width: 12%">Total Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of invoiceItems; let i = index" class="item-row">
+                                        <td class="text-center">{{ i + 1 }}</td>
+                                        <td>
+                                            <div><strong>{{ item.item_name }}</strong></div>
+                                            <div class="text-muted small invoice-item-description"
+                                                [innerHTML]="item.item_description"></div>
+                                        </td>
+                                        <td class="text-center">{{ item.hsn_sac_code || '-' }}</td>
+                                        <td class="text-end">{{ item.quantity || 0 }} {{ item.unit_of_measurement || ''
+                                            }}</td>
+                                        <td class="text-end">₹{{ (item.unit_price || item.price) | number:'1.2-2' }}
+                                        </td>
+                                        <td class="text-end">₹{{ item.taxable_amount | number:'1.2-2' }}</td>
+                                        <td class="text-center">{{ (+item.cgst_percentage + +item.sgst_percentage) || 0
+                                            }}%</td>
+                                        <td class="text-end">₹{{ ((+item.cgst_amount || 0) + (+item.sgst_amount || 0)) |
+                                            number:'1.2-2' }}</td>
+                                        <td class="text-end">₹{{ ((+item.taxable_amount || 0) + (+item.cgst_amount || 0)
+                                            + (+item.sgst_amount || 0)) | number:'1.2-2' }}</td>
+                                    </tr>
+                                    <tr class="table-footer">
+                                        <td colspan="4" class="text-end"><strong>Total</strong></td>
+                                        <td></td>
+                                        <td class="text-end"><strong>₹{{ getTotalTaxable() | number:'1.2-2' }}</strong>
+                                        </td>
+                                        <td></td>
+                                        <td class="text-end"><strong>₹{{ (getTotalCGST() + getTotalSGST()) |
+                                                number:'1.2-2' }}</strong></td>
+                                        <td class="text-end"><strong>₹{{ getTotalAmount() | number:'1.2-2' }}</strong>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Amount in Words and Grand Total (placed directly after items) -->
+                    <div class="row mt-2 align-items-center totals-block section-box"
+                        style="border-bottom:1px solid #333; padding-bottom:8px;">
+                        <div class="col-md-8">
+                            <div class="amount-words"><strong>Amount Chargeable (in words):</strong> INR {{
+                                convertNumberToWords(Math.round(getTotalAmount())) | uppercase }} ONLY</div>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <h3 class="grand-total mb-0">Grand Total: ₹ {{ getTotalAmount() | number:'1.2-2' }}</h3>
+                        </div>
+                    </div>
+                    <hr>
+
+                    <!-- Tax Details Section: Group by HSN/SAC and GST rate (single, always visible) -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h5 class="fw-bold mb-2">GST/Tax Summary</h5>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-12 section-box">
+                            <table class="table table-bordered summary-table mb-0" style="font-size:0.97em;">
+                                <thead>
+                                    <tr>
+                                        <th>HSN/SAC</th>
+                                        <th>Taxable Value</th>
+                                        <th>CGST Rate</th>
+                                        <th>CGST Amount</th>
+                                        <th>SGST Rate</th>
+                                        <th>SGST Amount</th>
+                                        <th>Total Tax Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let group of getHSNGroups()">
+                                        <td>{{ group.hsn }}</td>
+                                        <td class="text-end">₹ {{ +group.taxable | number:'1.2-2' }}</td>
+                                        <td class="text-center">{{ +group.cgst_rate }}%</td>
+                                        <td class="text-end">₹ {{ +group.cgst | number:'1.2-2' }}</td>
+                                        <td class="text-center">{{ +group.sgst_rate }}%</td>
+                                        <td class="text-end">₹ {{ +group.sgst | number:'1.2-2' }}</td>
+                                        <td class="text-end">₹ {{ (+group.cgst + +group.sgst) | number:'1.2-2' }}</td>
+                                    </tr>
+                                    <tr class="summary-total">
+                                        <td>Total</td>
+                                        <td class="text-end">₹ {{ getTotalTaxable() | number:'1.2-2' }}</td>
+                                        <td></td>
+                                        <td class="text-end">₹ {{ getTotalCGST() | number:'1.2-2' }}</td>
+                                        <td></td>
+                                        <td class="text-end">₹ {{ getTotalSGST() | number:'1.2-2' }}</td>
+                                        <td class="text-end">₹ {{ (getTotalCGST() + getTotalSGST()) | number:'1.2-2' }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Amount block moved above items table to appear directly under totals -->
+
+                    <!-- Footer: Declaration, Signature, Computer Generated Note (inside border, bottom of last page) -->
+                    <div class="invoice-footer print-footer section-box">
+                        <div class="footer-flex">
+                            <div class="declaration-block">
+                                <strong>Declaration</strong><br>
+                                We declare that this invoice shows the actual price of the goods described and that all
+                                particulars are true and correct.
+                            </div>
+                            <div class="signature-block text-end">
+                                <div class="small">for <strong>{{ invoice?.business_name }}</strong></div>
+                                <div style="margin-top: 1cm;">_________________________<br>Authorised Signatory</div>
+                            </div>
+                        </div>
+                        <div class="computer-generated-note text-center small">This is a Computer Generated Invoice
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <app-collect-payment *ngIf="showCollectPayment" [invoiceId]="invoice?.id" [pendingAmount]="invoice?.pending_amount"
+        (close)="toggleCollectPayment()" (paymentRecorded)="loadInvoice()">
+    </app-collect-payment>
+
+    <!-- Removed extra closing div at the end of the file -->

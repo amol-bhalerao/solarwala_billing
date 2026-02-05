@@ -1,0 +1,12 @@
+{
+  "name": "pavtibook-api-tests",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node api_test.js"
+  },
+  "dependencies": {
+    "minimist": "^1.2.8",
+    "node-fetch": "^2.6.7"
+  }
+}

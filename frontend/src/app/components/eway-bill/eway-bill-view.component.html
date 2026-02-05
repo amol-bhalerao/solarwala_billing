@@ -1,0 +1,268 @@
+<div class="eway-bill-container">
+    <!-- Header Section -->
+    <div *ngIf="!printMode" class="eway-bill-header d-print-none">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1>E-WAY BILL</h1>
+            <div>
+                <button class="btn btn-primary" (click)="printEWayBill()">
+                    <i class="fas fa-print"></i> Print
+                </button>
+                <button class="btn btn-secondary ms-2" (click)="goBack()">Back</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Print-mode header (visible in the print preview page, hidden when actual printing) -->
+    <div *ngIf="printMode" class="eway-bill-header d-print-none">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1>E-WAY BILL</h1>
+            <div>
+                <button class="btn btn-primary d-print-none" (click)="printEWayBill()">
+                    <i class="fas fa-print"></i> Print
+                </button>
+                <button class="btn btn-secondary ms-2" (click)="goBack()">Back</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- E-Way Bill Document -->
+    <div class="eway-bill-document" *ngIf="ewayBill">
+        <!-- Watermark (print) if company logo is set -->
+        <img *ngIf="printMode && ewayBill?.company_logo_url" [src]="ewayBill.company_logo_url" alt="Watermark Logo"
+            class="invoice-watermark-logo" />
+
+        <!-- Title Section -->
+        <div class="text-center mb-4">
+            <h2 class="eway-bill-title">E-WAY BILL</h2>
+            <p class="eway-bill-subtitle">GST Act, 2017</p>
+        </div>
+
+        <!-- Part A: Mobile Section -->
+        <div class="part-a mb-4 p-3 border border-dark">
+            <h4 class="mb-3">PART A: MOBILE APPLICATION SECTION (Non-Negotiable)</h4>
+
+            <!-- QR Code and Basic Info -->
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="qr-code-section text-center">
+                        <!-- QR Code will be generated dynamically -->
+                        <img *ngIf="qrImageSrc" [src]="qrImageSrc" alt="E-way QR" class="eway-bill-qr" />
+                        <small>{{ ewayBill.eway_bill_number }}</small>
+                    </div>
+                </div>
+
+                <div class="col-md-9">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <p><strong>E-Way Bill No.:</strong> {{ ewayBill.eway_bill_number }}</p>
+                            <p><strong>Date of Issue:</strong> {{ ewayBill.issue_date | date: 'dd/MM/yyyy' }}</p>
+                            <p><strong>Valid Till:</strong> {{ ewayBill.valid_till | date: 'dd/MM/yyyy' }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <p><strong>Invoice No.:</strong> {{ ewayBill.invoice_id }}</p>
+                            <p><strong>Invoice Date:</strong> {{ ewayBill.invoice_date | date: 'dd/MM/yyyy' }}</p>
+                            <p><strong>Invoice Value:</strong> ₹{{ ewayBill.invoice_value | number: '1.2-2' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Part B: Shipper Section -->
+        <div class="part-b mb-4 p-3 border border-dark">
+            <h4 class="mb-3">PART B: SHIPPER</h4>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Name:</strong> {{ ewayBill.from_trader_name }}</p>
+                    <p><strong>GST IN:</strong> {{ ewayBill.from_gst_in }}</p>
+                    <p><strong>Address:</strong></p>
+                    <p class="ms-3">
+                        {{ ewayBill.from_address }}<br>
+                        {{ ewayBill.from_city }}, {{ ewayBill.from_state }} - {{ ewayBill.from_pincode }}
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>State Code:</strong> {{ getStateCode(ewayBill.from_gst_in) }}</p>
+                    <p><strong>Email:</strong> {{ ewayBill.from_email }}</p>
+                    <p><strong>Phone:</strong> {{ ewayBill.from_phone }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Part C: Receiver Section -->
+        <div class="part-c mb-4 p-3 border border-dark">
+            <h4 class="mb-3">PART C: RECEIVER</h4>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Name:</strong> {{ ewayBill.to_trader_name }}</p>
+                    <p><strong>GST IN:</strong> {{ ewayBill.to_gst_in }}</p>
+                    <p><strong>Address:</strong></p>
+                    <p class="ms-3">
+                        {{ ewayBill.to_address }}<br>
+                        {{ ewayBill.to_city }}, {{ ewayBill.to_state }} - {{ ewayBill.to_pincode }}
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>State Code:</strong> {{ getStateCode(ewayBill.to_gst_in) }}</p>
+                    <p><strong>Email:</strong> {{ ewayBill.to_email }}</p>
+                    <p><strong>Phone:</strong> {{ ewayBill.to_phone }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Part D: Transporter Section -->
+        <div class="part-d mb-4 p-3 border border-dark">
+            <h4 class="mb-3">PART D: TRANSPORTER</h4>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <p><strong>Transporter Name:</strong> {{ ewayBill.transporter_name || 'N/A' }}</p>
+                    <p><strong>GST IN:</strong> {{ ewayBill.transporter_gst || 'N/A' }}</p>
+                </div>
+                <div class="col-md-4">
+                    <p><strong>Document Number:</strong> {{ ewayBill.transport_doc_no || 'N/A' }}</p>
+                    <p><strong>Document Date:</strong> {{ ewayBill.transport_doc_date | date: 'dd/MM/yyyy' }}</p>
+                </div>
+                <div class="col-md-4">
+                    <p><strong>Vehicle Number:</strong> {{ ewayBill.vehicle_number || 'N/A' }}</p>
+                    <p><strong>Mode of Transport:</strong> {{ ewayBill.mode_of_transport || 'N/A' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Part E: Items Section -->
+        <div class="part-e mb-4 p-3 border border-dark">
+            <h4 class="mb-3">PART E: ITEMS</h4>
+
+            <table class="table table-bordered table-sm">
+                <thead class="table-header">
+                    <tr>
+                        <th>Sl.</th>
+                        <th>Item Description</th>
+                        <th>HSN Code</th>
+                        <th>Quantity</th>
+                        <th>Unit</th>
+                        <th>Unit Price</th>
+                        <th>Taxable Amount</th>
+                        <th>GST Rate</th>
+                        <th>GST Amount</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of ewayBill.items; let i = index">
+                        <td class="text-center">{{ i + 1 }}</td>
+                        <td>{{ item.item_name }}</td>
+                        <td class="text-center">{{ item.hsn_code }}</td>
+                        <td class="text-end">{{ item.quantity }}</td>
+                        <td class="text-center">{{ item.unit_of_measurement }}</td>
+                        <td class="text-end">₹{{ item.unit_price | number: '1.2-2' }}</td>
+                        <td class="text-end">₹{{ item.taxable_amount | number: '1.2-2' }}</td>
+                        <td class="text-end">{{ item.gst_percentage }}%</td>
+                        <td class="text-end">₹{{ item.gst_amount | number: '1.2-2' }}</td>
+                        <td class="text-end"><strong>₹{{ item.total_amount | number: '1.2-2' }}</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Part F: Summary Section -->
+        <div class="part-f mb-4 p-3 border border-dark">
+            <h4 class="mb-3">PART F: SUMMARY</h4>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <table class="table table-sm">
+                        <tr>
+                            <td><strong>Total Taxable Value:</strong></td>
+                            <td class="text-end"><strong>₹{{ ewayBill.total_taxable_value | number: '1.2-2' }}</strong>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Total GST Amount:</strong></td>
+                            <td class="text-end"><strong>₹{{ ewayBill.total_gst_amount | number: '1.2-2' }}</strong>
+                            </td>
+                        </tr>
+                        <tr class="table-info">
+                            <td><strong>Invoice Value:</strong></td>
+                            <td class="text-end"><strong>₹{{ ewayBill.invoice_value | number: '1.2-2' }}</strong></td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <table class="table table-sm">
+                        <tr>
+                            <td><strong>Distance (KM):</strong></td>
+                            <td class="text-end">{{ ewayBill.distance || 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Supply Type:</strong></td>
+                            <td class="text-end">{{ ewayBill.supply_type }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sub Type:</strong></td>
+                            <td class="text-end">{{ ewayBill.sub_type || 'N/A' }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Part G: Certifications -->
+        <div class="part-g p-3 border border-dark">
+            <h4 class="mb-3">PART G: CERTIFICATIONS</h4>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="certification-box">
+                        <p><strong>Shipper Certification:</strong></p>
+                        <p>I hereby certify that I have verified the details of goods being transported and the same are
+                            correct as per my records.</p>
+                        <div class="signature-line mt-4">
+                            <p>___________________________</p>
+                            <p><small>Authorized Signatory</small></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="certification-box">
+                        <p><strong>Receiver Certification:</strong></p>
+                        <p>I hereby certify that I have received the goods as described in the e-way bill and the same
+                            match with the invoice.</p>
+                        <div class="signature-line mt-4">
+                            <p>___________________________</p>
+                            <p><small>Authorized Signatory</small></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Notes -->
+        <div class="eway-bill-footer mt-4 p-3">
+            <p><strong>Important Notes:</strong></p>
+            <ul class="small">
+                <li>This e-way bill is valid from {{ ewayBill.issue_date | date: 'dd/MM/yyyy' }} to {{
+                    ewayBill.valid_till | date: 'dd/MM/yyyy' }}</li>
+                <li>The e-way bill must be furnished during transit for verification by tax authorities</li>
+                <li>Any discrepancy in the goods with this e-way bill should be reported immediately</li>
+                <li>The vehicle registration number and transporter details must match with this e-way bill</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="text-center py-5">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p>Loading e-way bill...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error" class="alert alert-danger">
+        {{ error }}
+    </div>
+</div>

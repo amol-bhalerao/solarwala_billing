@@ -1,0 +1,42 @@
+<div class="container-fluid vh-100 d-flex align-items-center justify-content-center"
+  style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+  <div class="col-md-6 col-lg-4">
+    <div class="card shadow-lg">
+      <div class="card-body p-5">
+        <h2 class="text-center mb-4">NaVe Pavtibook</h2>
+        <h5 class="text-center text-muted mb-4">Admin Login</h5>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" formControlName="email" placeholder="admin@example.com">
+            <div class="text-danger small mt-1" *ngIf="submitted && f['email'].errors">
+              <span *ngIf="f['email'].errors['required']">Email is required</span>
+              <span *ngIf="f['email'].errors['email']">Please enter a valid email</span>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control" formControlName="password" placeholder="Enter password">
+            <div class="text-danger small mt-1" *ngIf="submitted && f['password'].errors">
+              <span *ngIf="f['password'].errors['required']">Password is required</span>
+            </div>
+          </div>
+
+          <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+          <button type="submit" class="btn btn-primary w-100 mb-3" [disabled]="loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+            {{ loading ? 'Logging in...' : 'Login' }}
+          </button>
+        </form>
+
+        <hr>
+        <p class="text-center text-muted small" *ngIf="!isProd">
+          Default: admin[at]navepavtibook.com / Admin[at]123
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

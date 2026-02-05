@@ -1,0 +1,264 @@
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h1>Add New Item</h1>
+            <button class="btn btn-secondary" (click)="cancel()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Error -->
+    <div class="alert alert-danger" *ngIf="error">
+        <i class="bi bi-exclamation-circle"></i> {{ error }}
+    </div>
+
+    <!-- Success -->
+    <div class="alert alert-success" *ngIf="successMessage">
+        <i class="bi bi-check-circle"></i> {{ successMessage }}
+    </div>
+
+    <!-- Form -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Item Details</h5>
+                </div>
+                <div class="card-body">
+                    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+                        <!-- Basic Information -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="item_name" class="form-label">Item Name <span
+                                        class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="item_name" formControlName="item_name"
+                                    [class.is-invalid]="form.get('item_name')?.invalid && form.get('item_name')?.touched">
+                                <div class="invalid-feedback"
+                                    *ngIf="form.get('item_name')?.invalid && form.get('item_name')?.touched">
+                                    Item name is required (min 3 characters)
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="item_type" class="form-label">Item Type <span
+                                        class="text-danger">*</span></label>
+                                <select class="form-select" id="item_type" formControlName="item_type"
+                                    [class.is-invalid]="form.get('item_type')?.invalid && form.get('item_type')?.touched">
+                                    <option value="Product">Product</option>
+                                    <option value="Service">Service</option>
+                                </select>
+                                <div class="invalid-feedback"
+                                    *ngIf="form.get('item_type')?.invalid && form.get('item_type')?.touched">
+                                    Item type is required
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="item_category" class="form-label">Category</label>
+                                <input type="text" class="form-control" id="item_category"
+                                    formControlName="item_category" placeholder="e.g., Electronics, Furniture">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="item_description" class="form-label">Description (Rich Text)</label>
+                            <quill-editor id="item_description" formControlName="item_description"
+                                [modules]="editorModules" placeholder="Item details and specifications"
+                                [theme]="'snow'">
+                            </quill-editor>
+                            <small class="form-text text-muted d-block mt-2">Format text with bold, italic, links, and
+                                lists</small>
+                        </div>
+
+                        <!-- Tax Classification -->
+                        <h6 class="mt-4 mb-3">Tax Classification</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3" *ngIf="showHSNCode()">
+                                <label for="hsn_code" class="form-label">HSN Code</label>
+                                <input type="text" class="form-control" id="hsn_code" formControlName="hsn_code"
+                                    placeholder="e.g., 1452, ABC123"
+                                    [class.is-invalid]="form.get('hsn_code')?.invalid && form.get('hsn_code')?.touched">
+                                <small class="form-text text-muted">Harmonized System of Nomenclature code
+                                    (optional)</small>
+                                <div class="invalid-feedback"
+                                    *ngIf="form.get('hsn_code')?.invalid && form.get('hsn_code')?.touched">
+                                    Invalid HSN code format
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-3" *ngIf="showSACCode()">
+                                <label for="sac_code" class="form-label">SAC Code</label>
+                                <input type="text" class="form-control" id="sac_code" formControlName="sac_code"
+                                    placeholder="e.g., 9965, ABC123">
+                                <small class="form-text text-muted">Services Accounting Code (optional)</small>
+                                <div class="invalid-feedback"
+                                    *ngIf="form.get('sac_code')?.invalid && form.get('sac_code')?.touched">
+                                    Invalid SAC code format
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Unit Information -->
+                        <h6 class="mt-4 mb-3">Unit & Pricing</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="unit_of_measurement" class="form-label">Unit of Measurement <span
+                                        class="text-danger">*</span></label>
+                                <select class="form-select" id="unit_of_measurement"
+                                    formControlName="unit_of_measurement">
+                                    <option value="Nos">Numbers (Nos)</option>
+                                    <option value="Kg">Kilogram (Kg)</option>
+                                    <option value="Ltr">Liter (Ltr)</option>
+                                    <option value="Mtr">Meter (Mtr)</option>
+                                    <option value="Box">Box</option>
+                                    <option value="Pack">Pack</option>
+                                    <option value="Dozen">Dozen</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="purchase_price" class="form-label">Purchase Price (₹) <span
+                                        class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="purchase_price"
+                                    formControlName="purchase_price" step="0.01"
+                                    [class.is-invalid]="form.get('purchase_price')?.invalid && form.get('purchase_price')?.touched">
+                                <div class="invalid-feedback"
+                                    *ngIf="form.get('purchase_price')?.invalid && form.get('purchase_price')?.touched">
+                                    Purchase price is required
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="unit_price" class="form-label">Sales Price (₹) <span
+                                        class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="unit_price" formControlName="unit_price"
+                                    step="0.01"
+                                    [class.is-invalid]="form.get('unit_price')?.invalid && form.get('unit_price')?.touched">
+                                <div class="invalid-feedback"
+                                    *ngIf="form.get('unit_price')?.invalid && form.get('unit_price')?.touched">
+                                    Sales price is required
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Profit Margin</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" [value]="calculateMargin().toFixed(2)"
+                                        readonly>
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- GST Information -->
+                        <h6 class="mt-4 mb-3">GST Rates</h6>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="cgst_percentage" class="form-label">CGST % <span
+                                        class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="cgst_percentage"
+                                    formControlName="cgst_percentage" step="0.01" min="0" max="100"
+                                    [class.is-invalid]="form.get('cgst_percentage')?.invalid && form.get('cgst_percentage')?.touched">
+                                <small class="form-text text-muted">Central GST</small>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="sgst_percentage" class="form-label">SGST % <span
+                                        class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="sgst_percentage"
+                                    formControlName="sgst_percentage" step="0.01" min="0" max="100"
+                                    [class.is-invalid]="form.get('sgst_percentage')?.invalid && form.get('sgst_percentage')?.touched">
+                                <small class="form-text text-muted">State GST</small>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="igst_percentage" class="form-label">IGST % <span
+                                        class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="igst_percentage"
+                                    formControlName="igst_percentage" step="0.01" min="0" max="100"
+                                    [class.is-invalid]="form.get('igst_percentage')?.invalid && form.get('igst_percentage')?.touched">
+                                <small class="form-text text-muted">Integrated GST</small>
+                            </div>
+                        </div>
+
+                        <!-- Stock Information -->
+                        <h6 class="mt-4 mb-3">Stock Management</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="opening_stock" class="form-label">Opening Stock <span
+                                        class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="opening_stock"
+                                    formControlName="opening_stock" step="1" min="0"
+                                    [class.is-invalid]="form.get('opening_stock')?.invalid && form.get('opening_stock')?.touched">
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="reorder_level" class="form-label">Reorder Level <span
+                                        class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="reorder_level"
+                                    formControlName="reorder_level" step="1" min="0"
+                                    [class.is-invalid]="form.get('reorder_level')?.invalid && form.get('reorder_level')?.touched">
+                                <small class="form-text text-muted">Alert when stock falls below this level</small>
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary" [disabled]="loading || form.invalid">
+                                <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                                {{ loading ? 'Creating...' : 'Create Item' }}
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" (click)="reset()">Reset</button>
+                            <button type="button" class="btn btn-light" (click)="cancel()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pricing Calculator -->
+        <div class="col-lg-4">
+            <div class="card bg-light">
+                <div class="card-header">
+                    <h6 class="mb-0">Price Summary</h6>
+                </div>
+                <div class="card-body">
+                    <div class="price-row">
+                        <span>Purchase Price:</span>
+                        <strong>₹{{ form.get('purchase_price')?.value || 0 | number:'1.2-2' }}</strong>
+                    </div>
+                    <div class="price-row">
+                        <span>Sales Price:</span>
+                        <strong>₹{{ form.get('unit_price')?.value || 0 | number:'1.2-2' }}</strong>
+                    </div>
+                    <hr>
+                    <div class="price-row text-success">
+                        <span>Profit per Unit:</span>
+                        <strong>₹{{ (form.get('unit_price')?.value || 0) - (form.get('purchase_price')?.value || 0) |
+                            number:'1.2-2' }}</strong>
+                    </div>
+                    <div class="price-row">
+                        <span>Margin %:</span>
+                        <strong>{{ calculateMargin().toFixed(2) }}%</strong>
+                    </div>
+                    <hr>
+                    <div class="price-row">
+                        <span>CGST + SGST + IGST:</span>
+                        <strong>{{ (form.get('cgst_percentage')?.value || 0) + (form.get('sgst_percentage')?.value || 0)
+                            + (form.get('igst_percentage')?.value || 0) | number:'1.2-2' }}%</strong>
+                    </div>
+                    <hr>
+                    <div class="price-row"
+                        style="background-color: #e8f5e9; padding: 10px; border-radius: 4px; font-size: 16px;">
+                        <span><strong>Final Price (incl. GST):</strong></span>
+                        <strong style="color: #2e7d32;">₹{{ finalPrice | number:'1.2-2' }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

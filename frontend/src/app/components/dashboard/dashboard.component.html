@@ -1,0 +1,91 @@
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+      <h1>Dashboard</h1>
+      <button class="btn btn-outline-danger" (click)="logout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- Welcome Message -->
+  <div class="alert alert-info" *ngIf="user">
+    <h5>Welcome, {{ user.name }}!</h5>
+    <p class="mb-0">{{ user.email }}</p>
+  </div>
+
+  <!-- Loading -->
+  <div class="text-center py-5" *ngIf="loading">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div class="alert alert-danger" *ngIf="error && !loading">{{ error }}</div>
+
+  <!-- Stats Cards -->
+  <div class="row" *ngIf="!loading && stats">
+    <div class="col-md-3 mb-3">
+      <div class="card stats-card">
+        <div class="card-body">
+          <h5 class="card-title text-muted">Total Invoices</h5>
+          <h2 class="text-primary">{{ stats.total_invoices || 0 }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+      <div class="card stats-card">
+        <div class="card-body">
+          <h5 class="card-title text-muted">Total Customers</h5>
+          <h2 class="text-success">{{ stats.total_customers || 0 }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+      <div class="card stats-card">
+        <div class="card-body">
+          <h5 class="card-title text-muted">Total Revenue</h5>
+          <h2 class="text-warning">₹{{ stats.total_revenue || 0 }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+      <div class="card stats-card">
+        <div class="card-body">
+          <h5 class="card-title text-muted">Outstanding</h5>
+          <h2 class="text-danger">₹{{ stats.outstanding_amount || 0 }}</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="row mt-4" *ngIf="!loading">
+    <div class="col-12">
+      <h5>Quick Actions</h5>
+      <div class="d-flex flex-wrap gap-2">
+        <button routerLink="/invoices/create" class="btn btn-primary">
+          <i class="bi bi-file-earmark-plus"></i> Create Invoice
+        </button>
+        <button routerLink="/quotations" class="btn btn-success">
+          <i class="bi bi-file-text"></i> Create Quotation
+        </button>
+        <button routerLink="/customers" class="btn btn-info">
+          <i class="bi bi-people"></i> Manage Customers
+        </button>
+        <button routerLink="/items" class="btn btn-warning">
+          <i class="bi bi-box"></i> Manage Items
+        </button>
+        <button routerLink="/eway-bills" class="btn btn-secondary">
+          <i class="bi bi-truck"></i> E-Way Bills
+        </button>
+        <button routerLink="/transporters" class="btn btn-dark">
+          <i class="bi bi-truck"></i> Transporters
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,38 @@
+# Node
+node_modules/
+package-lock.json
+yarn.lock
+
+# PHP / Composer
+vendor/
+composer.lock
+.env
+.env.local
+
+# logs, caches, tmp
+logs/
+tmp/
+*.log
+
+# Uploads
+public_html/uploads/
+uploads/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+
+# Build outputs
+dist/
+build/
+
+# PHPUnit
+.phpunit.result.cache
+
+# Misc
+*.sqlite
+*.sqlite3

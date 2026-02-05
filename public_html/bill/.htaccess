@@ -1,0 +1,22 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Disable MultiViews to avoid content negotiation interfering with pretty URLs
+    Options -MultiViews
+
+    # Rewrite API clean URLs to the front controller using query param
+    # e.g., /api/auth/login -> /api/index.php?path=auth/login
+    RewriteRule ^api/?$ /api/index.php?path= [L,QSA,NC]
+    RewriteRule ^api/(.*)$ /api/index.php?path=$1 [L,QSA,NC]
+
+    # SPA fallback: don't rewrite API requests
+    RewriteCond %{REQUEST_URI} !^/api(?:/|$) [NC]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ /index.html [L,QSA]
+</IfModule>
+
+# Minimal security headers (optional, safe)
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>

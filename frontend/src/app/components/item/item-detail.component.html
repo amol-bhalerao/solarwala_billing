@@ -1,0 +1,190 @@
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h1>{{ mode === 'view' ? 'Item Details' : 'Edit Item' }}</h1>
+            <div class="d-flex gap-2">
+                <button class="btn btn-secondary" (click)="goBack()">Back</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error -->
+    <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+
+    <!-- Loading -->
+    <div class="text-center py-5" *ngIf="loading">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div *ngIf="!loading && item">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{{ item.item_name }}</h5>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm" [ngClass]="mode === 'edit' ? 'btn-warning' : 'btn-primary'"
+                        (click)="toggleEditMode()">
+                        <i class="bi" [ngClass]="mode === 'edit' ? 'bi-x' : 'bi-pencil'"></i>
+                        {{ mode === 'edit' ? 'Cancel' : 'Edit' }}
+                    </button>
+                    <button class="btn btn-sm btn-danger" (click)="deleteItem()" *ngIf="mode === 'view'">
+                        <i class="bi bi-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- View Mode -->
+                <div *ngIf="mode === 'view'">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Item Name:</strong>
+                            <p>{{ item.item_name }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>HSN Code:</strong>
+                            <p>{{ item.hsn_code || 'N/A' }}</p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Purchase Price:</strong>
+                            <p>₹{{ item.purchase_price | number:'1.2-2' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Sales Price:</strong>
+                            <p>₹{{ item.unit_price | number:'1.2-2' }}</p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Final Price (Incl. GST):</strong>
+                            <p>₹{{ calculateFinalPrice() | number:'1.2-2' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Margin %:</strong>
+                            <p>{{ getMarginPercentage().toFixed(2) }}%</p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <strong>CGST %:</strong>
+                            <p>{{ item.cgst_percentage }}%</p>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>SGST %:</strong>
+                            <p>{{ item.sgst_percentage }}%</p>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>IGST %:</strong>
+                            <p>{{ item.igst_percentage }}%</p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Current Stock:</strong>
+                            <p>{{ item.current_stock }} units</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Reorder Level:</strong>
+                            <p>{{ item.reorder_level }} units</p>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <strong>Description:</strong>
+                            <div class="ql-viewer" [innerHTML]="item.item_description || 'N/A'"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Mode -->
+                <form *ngIf="mode === 'edit'">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Item Name *</label>
+                            <input type="text" class="form-control" [(ngModel)]="formData.item_name" name="item_name"
+                                required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">HSN Code</label>
+                            <input type="text" class="form-control" [(ngModel)]="formData.hsn_code" name="hsn_code">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Purchase Price *</label>
+                            <input type="number" class="form-control" [(ngModel)]="formData.purchase_price"
+                                name="purchase_price" step="0.01" min="0" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Sales Price *</label>
+                            <input type="number" class="form-control" [(ngModel)]="formData.unit_price"
+                                name="unit_price" step="0.01" min="0" required>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">CGST %</label>
+                            <input type="number" class="form-control" [(ngModel)]="formData.cgst_percentage"
+                                name="cgst_percentage" step="0.01" min="0" max="100">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">SGST %</label>
+                            <input type="number" class="form-control" [(ngModel)]="formData.sgst_percentage"
+                                name="sgst_percentage" step="0.01" min="0" max="100">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">IGST %</label>
+                            <input type="number" class="form-control" [(ngModel)]="formData.igst_percentage"
+                                name="igst_percentage" step="0.01" min="0" max="100">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Current Stock</label>
+                            <input type="number" class="form-control" [(ngModel)]="formData.current_stock"
+                                name="current_stock" min="0">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Reorder Level</label>
+                            <input type="number" class="form-control" [(ngModel)]="formData.reorder_level"
+                                name="reorder_level" min="0">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label class="form-label">Description</label>
+                            <quill-editor [(ngModel)]="formData.item_description" name="item_description"
+                                [modules]="editorModules" placeholder="Enter item description" [theme]="'snow'">
+                            </quill-editor>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-primary" (click)="saveItem()" [disabled]="isSubmitting">
+                            <span *ngIf="!isSubmitting">Save Changes</span>
+                            <span *ngIf="isSubmitting">
+                                <span class="spinner-border spinner-border-sm me-2" role="status"
+                                    aria-hidden="true"></span>
+                                Saving...
+                            </span>
+                        </button>
+                        <button type="button" class="btn btn-secondary" (click)="cancelEdit()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

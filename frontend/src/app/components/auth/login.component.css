@@ -1,0 +1,9 @@
+.card {
+  border: none;
+  border-radius: 10px;
+}
+
+.btn {
+  font-weight: 500;
+  padding: 0.75rem;
+}
